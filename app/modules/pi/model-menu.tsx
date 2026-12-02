@@ -3,8 +3,6 @@ import { Menu, MenuItem, MenuSeparator, Submenu } from "nsh/base";
 import { K, t } from "../../ui/i18n";
 import {
   MenuLabel,
-  MenuPanel,
-  MenuScroller,
   menuItemLabel,
   menuItemLook,
   menuItemNote,
@@ -13,7 +11,7 @@ import {
   SubmenuBack,
   SubmenuRow,
 } from "../../ui/menu";
-import { Glyph } from "../../ui/ui";
+import { Glyph, shadowRaised } from "../../ui/ui";
 import type { SessionModelsReason } from "./protocol";
 import {
   chooseSessionModel,
@@ -77,6 +75,15 @@ export function ModelMenuLayer() {
           align="start"
           offset={4}
           margin={8}
+          popupStyle={{
+            minWidth: 180,
+            padding: 4,
+            borderRadius: 10,
+            borderWidth: 1,
+            borderColor: token("border"),
+            backgroundColor: token("popover"),
+            boxShadow: shadowRaised(),
+          }}
           onOpenChange={({ open: next }) => {
             if (!next) closeModelMenu();
           }}
@@ -159,8 +166,7 @@ function ModelCascade(props: { sessionId: string }) {
   };
   const retry = () => void ensureSessionModels(props.sessionId, true);
   return (
-    <MenuPanel flush>
-      <MenuScroller maxHeight={320}>
+    <>
         <If when={state()?.status === "loading"}>
           <Text style={{ ...menuItemNote(), fontSize: menuItemSize.font }}>{t(K.session.modelsLoading)}</Text>
         </If>
@@ -197,7 +203,6 @@ function ModelCascade(props: { sessionId: string }) {
               }
               back={<SubmenuBack label={provider().name} />}
             >
-              <MenuPanel>
                 <Each of={provider().models} key={(model) => `${model.provider}/${model.id}`}>
                   {(model) => (
                     <MenuItem
@@ -217,7 +222,6 @@ function ModelCascade(props: { sessionId: string }) {
                     </MenuItem>
                   )}
                 </Each>
-              </MenuPanel>
             </Submenu>
           )}
         </Each>
@@ -244,7 +248,6 @@ function ModelCascade(props: { sessionId: string }) {
             )}
           </Each>
         </If>
-      </MenuScroller>
-    </MenuPanel>
+    </>
   );
 }

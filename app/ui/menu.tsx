@@ -1,16 +1,18 @@
-import { platform, Scroll, Text, token, View } from "nsh";
-import type { JSX, TextStyle, ViewStyle } from "nsh";
-import { Glyph, shadowRaised } from "./ui";
+import { platform, Text, token, View } from "nsh";
+import type { TextStyle, ViewStyle } from "nsh";
+import { Glyph } from "./ui";
 
 /**
  * The app's menu look, ported from nsh's own gallery (`examples/nsh-gallery-ui/
- * look/menu.tsx`): `nsh/base` draws no surface, so the app's layer draws one
- * panel per menu level, 26-point rows with a highlight under the pointer and
- * under the keyboard alike, a group title and a separator.
+ * look/menu.tsx`): `nsh/base` draws no surface, so the menu's `popupStyle`
+ * carries it (the popup's own box, which its submenus inherit), and these parts
+ * draw the rows — 26 points tall, a highlight under the pointer and under the
+ * keyboard alike, a group title and a separator. The items sit directly in the
+ * menu's own scroll: wrapping them in a second `Scroll` shadows their hit areas
+ * on macOS, so the rows paint but hear no presses.
  *
  * Every menu in the app is built from these parts — the picker, the effort
- * chip, the behaviour chips — so the panels, rows and spacing never drift
- * apart.
+ * chip, the behaviour chips — so the rows and spacing never drift apart.
  */
 
 const pointer = platform.desktop;
@@ -29,34 +31,6 @@ export function menuHighlight(): ViewStyle {
   return { backgroundColor: token("accent") };
 }
 
-/** The surface a level's items sit on: the floating tier's edge, 10-point
- * corners, 4 points around its rows, and at least `minWidth` across. The
- * panel is what gives the level its size — a menu whose items are laid out
- * without one paints but does not hear presses. `flush` moves the padding to
- * the `Scroll` inside it (a menu that scrolls). */
-export function MenuPanel(props: {
-  flush?: boolean;
-  minWidth?: number;
-  style?: ViewStyle;
-  children: JSX.Element;
-}) {
-  return (
-    <View
-      style={{
-        minWidth: props.minWidth ?? 180,
-        padding: props.flush ? 0 : 4,
-        borderRadius: 10,
-        borderWidth: 1,
-        borderColor: token("border"),
-        backgroundColor: token("popover"),
-        boxShadow: shadowRaised(),
-        ...props.style,
-      }}
-    >
-      {props.children}
-    </View>
-  );
-}
 
 /** A row's box: 26 points tall, 8 apart, 8 in from the panel's sides. */
 export function menuItemLook(options?: { style?: ViewStyle }) {
@@ -155,12 +129,3 @@ export function SubmenuBack(props: { label: string }) {
   );
 }
 
-/** The scrolling body of a menu that can outgrow its panel: the `Scroll`
- * inside a `flush` panel, as the gallery draws a long menu. */
-export function MenuScroller(props: { maxHeight?: number; children: JSX.Element }) {
-  return (
-    <Scroll style={{ maxHeight: props.maxHeight ?? 300 }} contentStyle={{ padding: 6 }}>
-      {props.children}
-    </Scroll>
-  );
-}
